@@ -35,7 +35,7 @@ test('sign-up, ticket creation and commenting work on a narrow viewport', async 
 
   const title = 'Mobile export issue ' + randomUUID();
   await createTicket(page, title);
-  await page.getByLabel('Comment', { exact: true }).fill('This started after switching reports.');
+  await page.getByRole('textbox', { name: 'Comment', exact: true }).fill('This started after switching reports.');
   await page.getByRole('button', { name: 'Post comment' }).click();
   await expect(page.getByText('Comment posted.')).toBeVisible();
   await expect(page.getByText('This started after switching reports.', { exact: true })).toBeVisible();
@@ -56,12 +56,14 @@ test('administrator assigns a ticket and an agent changes status', async ({ page
 
   await signIn(page, 'agent');
   await page.goto(ticketUrl);
-  await page.getByLabel('Comment', { exact: true }).fill('Checking whether this also affects PDF exports.');
+  const comment = page.getByRole('textbox', { name: 'Comment', exact: true });
+  const draft = 'Checking whether this also affects PDF exports.';
+  await comment.fill(draft);
   await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('IN_PROGRESS');
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByText('Status updated.')).toBeVisible();
   await expect(page.getByText('changed the status from Open to In progress')).toBeVisible();
-  await expect(page.getByLabel('Comment', { exact: true })).toHaveValue('Checking whether this also affects PDF exports.');
+  await expect(comment).toHaveValue(draft);
   await expect(page.getByRole('button', { name: 'Save assignment' })).toHaveCount(0);
 });
 
