@@ -16,8 +16,8 @@ async function signIn(page: Page, role: 'admin' | 'agent' | 'customer') {
 async function createTicket(page: Page, title: string) {
   await page.getByRole('link', { name: 'New ticket' }).click();
   await page.getByLabel('Title', { exact: true }).fill(title);
-  await page.getByLabel('Category', { exact: true }).selectOption('TECHNICAL');
-  await page.getByLabel('Priority', { exact: true }).selectOption('HIGH');
+  await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('TECHNICAL');
+  await page.getByRole('combobox', { name: 'Priority', exact: true }).selectOption('HIGH');
   await page.getByLabel('Description', { exact: true }).fill('The export is blank after selecting this month.');
   await page.getByRole('button', { name: 'Create ticket' }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
@@ -47,7 +47,7 @@ test('administrator assigns a ticket and an agent changes status', async ({ page
   const title = 'Agent workflow ' + randomUUID();
   await createTicket(page, title);
   const ticketUrl = page.url().split('?')[0];
-  await page.getByLabel('Assignee', { exact: true }).selectOption({ label: 'João da Silva' });
+  await page.getByRole('combobox', { name: 'Assignee', exact: true }).selectOption({ label: 'João da Silva' });
   await page.getByRole('button', { name: 'Save assignment' }).click();
   await expect(page.getByText('Assignment updated.')).toBeVisible();
   await expect(page.getByText('assigned this ticket to João da Silva')).toBeVisible();
@@ -57,7 +57,7 @@ test('administrator assigns a ticket and an agent changes status', async ({ page
   await signIn(page, 'agent');
   await page.goto(ticketUrl);
   await page.getByLabel('Comment', { exact: true }).fill('Checking whether this also affects PDF exports.');
-  await page.getByLabel('Status', { exact: true }).selectOption('IN_PROGRESS');
+  await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('IN_PROGRESS');
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByText('Status updated.')).toBeVisible();
   await expect(page.getByText('changed the status from Open to In progress')).toBeVisible();
