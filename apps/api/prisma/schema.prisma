@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  AGENT
+  ADMIN
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketCategory {
+  ACCOUNT
+  BILLING
+  TECHNICAL
+  GENERAL
+}
+
+enum ActivityKind {
+  CREATED
+  COMMENT
+  STATUS_CHANGED
+  ASSIGNMENT_CHANGED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String    @db.VarChar(100)
+  email        String    @unique @db.VarChar(254)
+  passwordHash String
+  role         Role      @default(CUSTOMER)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  requested    Ticket[]  @relation("Requester")
+  assigned     Ticket[]  @relation("Assignee")
+  activity     TicketActivity[]
+
+  @@index([role, active])
+}
+
+model Session {
+  tokenHash String   @id @db.Char(64)
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Ticket {
+  id          Int             @id @default(autoincrement())
+  title       String          @db.VarChar(140)
+  description String          @db.VarChar(8000)
+  category    TicketCategory
+  priority    TicketPriority  @default(MEDIUM)
+  status      TicketStatus    @default(OPEN)
+  requesterId String          @db.Uuid
+  assigneeId  String?         @db.Uuid
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  resolvedAt  DateTime?
+  requester   User            @relation("Requester", fields: [requesterId], references: [id])
+  assignee    User?           @relation("Assignee", fields: [assigneeId], references: [id])
+  activity    TicketActivity[]
+
+  @@index([requesterId, updatedAt])
+  @@index([assigneeId, status])
+  @@index([status, updatedAt])
+  @@index([updatedAt])
+  @@index([createdAt])
+}
+
+model TicketActivity {
+  id        Int          @id @default(autoincrement())
+  ticketId  Int
+  actorId   String       @db.Uuid
+  kind      ActivityKind
+  body      String?      @db.VarChar(4000)
+  fromValue String?
+  toValue   String?
+  createdAt DateTime     @default(now())
+  ticket    Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor     User         @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId, id])
+}

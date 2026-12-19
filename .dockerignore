@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/.idea
+**/.vscode
+**/.env
+**/.env.*
+.git
+.github
+playwright-report
+test-results
+*.zip
+PROGRESS.md

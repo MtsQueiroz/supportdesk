@@ -1,0 +1,28 @@
+{
+  "name": "supportdesk",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "dev:api": "npm run dev -w @supportdesk/api",
+    "dev:web": "npm run dev -w @supportdesk/web",
+    "db:generate": "npm run db:generate -w @supportdesk/api",
+    "db:migrate": "npm run db:migrate -w @supportdesk/api",
+    "db:admin": "npm run db:admin -w @supportdesk/api --",
+    "db:seed": "npm run db:seed -w @supportdesk/api",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit --skipLibCheck --strict --module Node16 --target ES2022 playwright.config.ts e2e/supportdesk.spec.ts",
+    "lint": "npm run lint --workspaces && eslint --config apps/api/eslint.config.mjs playwright.config.ts e2e",
+    "test": "npm run test -w @supportdesk/api",
+    "test:integration": "npm run test:integration -w @supportdesk/api",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "eslint": "^9.39.2",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.56.1"
+  }
+}

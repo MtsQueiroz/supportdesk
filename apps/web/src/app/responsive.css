@@ -1,0 +1,108 @@
+@media (max-width: 1050px) {
+  .workspace {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .main-content, .top-bar {
+    padding-left: 23px;
+    padding-right: 23px;
+  }
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    display: block;
+  }
+  .sidebar {
+    position: relative;
+    height: auto;
+    padding: 11px 15px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+  }
+  .sidebar .sidebar-brand {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .sidebar .sidebar-bottom {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    gap: 3px;
+  }
+  .sidebar .profile > span:last-child {
+    display: none;
+  }
+  .sidebar .side-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .sidebar .nav-label, .workspace .top-bar {
+    display: none;
+  }
+  .main-content {
+    padding: 20px 15px 28px;
+    gap: 15px;
+  }
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+
+@media (max-width: 605px) {
+  .main-content .dashboard-charts, .main-content .ticket-detail-grid, .form-stack .form-grid, .filters.user-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ticket-table .optional-column {
+    display: none;
+  }
+  .data-table th, .data-table td {
+    padding: 9px 6px;
+  }
+  .data-table th:first-child, .data-table td:first-child {
+    padding-left: 10px;
+  }
+  .data-table th:last-child, .data-table td:last-child {
+    padding-right: 10px;
+  }
+  .metric-grid .metric-card {
+    padding: 11px;
+  }
+  .metric-card .metric-icon {
+    right: 9px;
+    top: 9px;
+    width: 31px;
+    height: 31px;
+  }
+  .metric-card dt {
+    padding-right: 35px;
+  }
+  .metric-card dd {
+    font-size: 26px;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+    align-items: start;
+  }
+  .main-content .ticket-form, .main-content .filters, .main-content .panel-heading, .main-content .pagination {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .user-row {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .auth-content .auth-card {
+    padding: 19px;
+  }
+  .main-content input, .main-content textarea, .main-content select, .auth-card input {
+    font-size: 16px;
+  }
+}

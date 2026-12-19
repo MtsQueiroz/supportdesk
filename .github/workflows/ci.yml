@@ -1,0 +1,65 @@
+name: SupportDesk CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: supportdesk
+          POSTGRES_USER: supportdesk
+          POSTGRES_PASSWORD: supportdesk
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supportdesk -d supportdesk"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://supportdesk:supportdesk@127.0.0.1:5432/supportdesk?schema=public
+      TEST_DATABASE_URL: postgresql://supportdesk:supportdesk@127.0.0.1:5432/supportdesk_test?schema=public
+      APP_ORIGIN: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: Migrate the integration database and run Jest
+        run: |
+          docker exec "${{ job.services.postgres.id }}" createdb -U supportdesk supportdesk_test
+          DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
+          npm run test:integration
+      - name: Migrate and seed the browser database
+        run: |
+          npm run db:migrate
+          ENABLE_DEMO_SEED=true npm run db:seed
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Upload browser failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
