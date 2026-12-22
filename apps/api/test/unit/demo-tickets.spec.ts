@@ -1,4 +1,4 @@
-import { demoTicketDate, demoTickets } from '../../prisma/demo-tickets';
+import { demoTicketDate, demoTickets } from '../../src/tickets/demo-tickets';
 
 describe('demo ticket dates', () => {
   it('uses the most recent September and November when seeding early in a new year', () => {

@@ -15,7 +15,7 @@ export function permittedStatuses(status: TicketStatus): readonly TicketStatus[]
 }
 
 export function ticketScope(account: Account) {
-  return account.role === Role.CUSTOMER ? { requesterId: account.id } : {};
+  return account.role === Role.CUSTOMER ? { requesterId: account.id } : { requester: { demoExpiresAt: null } };
 }
 
 export function canManageTicket(account: Account, ticket: TicketOwnership): boolean {

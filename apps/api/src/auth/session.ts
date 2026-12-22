@@ -6,7 +6,7 @@ export const sessionCookie = 'supportdesk_session';
 export const sessionDuration = 8 * 60 * 60 * 1000;
 
 export const accountSelect = {
-  id: true, name: true, email: true, role: true, active: true, createdAt: true,
+  id: true, name: true, email: true, role: true, active: true, createdAt: true, demoExpiresAt: true,
 } satisfies Prisma.UserSelect;
 
 export type Account = Prisma.UserGetPayload<{ select: typeof accountSelect; }>;

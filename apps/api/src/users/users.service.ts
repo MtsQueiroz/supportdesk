@@ -15,6 +15,7 @@ export class UsersService {
   async list(query: UserQuery) {
     const where: Prisma.UserWhereInput = {
       role: query.role,
+      demoExpiresAt: null,
       ...(query.search && {
         OR: [
           { name: { contains: query.search, mode: 'insensitive' } },
@@ -50,7 +51,7 @@ export class UsersService {
     }
 
     return this.prisma.serializable(async (transaction) => {
-      const current = await transaction.user.findUnique({ where: { id }, select: accountSelect });
+      const current = await transaction.user.findUnique({ where: { id, demoExpiresAt: null }, select: accountSelect });
       if (!current) throw new NotFoundException('User not found.');
       const role = input.role ?? current.role;
       const active = input.active ?? current.active;

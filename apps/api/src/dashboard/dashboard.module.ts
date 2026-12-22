@@ -16,7 +16,7 @@ class DashboardService {
     const where = ticketScope(account);
     const scope = where.requesterId
       ? Prisma.sql`AND "requesterId" = CAST(${where.requesterId} AS uuid)`
-      : Prisma.empty;
+      : Prisma.sql`AND "requesterId" IN (SELECT "id" FROM "User" WHERE "demoExpiresAt" IS NULL)`;
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
     const start = new Date(today);

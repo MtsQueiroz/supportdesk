@@ -33,6 +33,7 @@ describe('SupportDesk HTTP API with PostgreSQL', () => {
   let agent: string;
   let admin: string;
   let agentId: string;
+  const demoIds: string[] = [];
 
   const get = (path: string, session?: string) => request(app.getHttpServer()).get('/api' + path)
     .set('Cookie', session ?? '');
@@ -86,7 +87,7 @@ describe('SupportDesk HTTP API with PostgreSQL', () => {
     try {
       if (prisma) {
         const users = await prisma.user.findMany({ where: { email: { endsWith: '@' + namespace + '.test' } } });
-        const ids = users.map((user) => user.id);
+        const ids = [...users.map((user) => user.id), ...demoIds];
         await prisma.ticket.deleteMany({ where: { requesterId: { in: ids } } });
         await prisma.user.deleteMany({ where: { id: { in: ids } } });
       }
@@ -124,6 +125,54 @@ describe('SupportDesk HTTP API with PostgreSQL', () => {
       name: 'Patrícia Costa', email: email('replacement'), password,
     }, second).expect(201);
     await get('/auth/me', second).expect(401);
+  });
+
+  it('starts isolated guest sessions and removes expired demos', async () => {
+    await request(app.getHttpServer()).post('/api/auth/demo').expect(403);
+    const staffDashboard = await get('/dashboard', admin).expect(200);
+    const first = await post('/auth/demo', {}).expect(201);
+    demoIds.push(first.body.id);
+    const second = await post('/auth/demo', {}).expect(201);
+    demoIds.push(second.body.id);
+    const visitor = cookie(first);
+    const otherVisitor = cookie(second);
+
+    expect(first.body).toMatchObject({ role: Role.CUSTOMER, demoExpiresAt: expect.any(String) });
+    expect(first.body).not.toHaveProperty('passwordHash');
+    expect(first.body.id).not.toBe(second.body.id);
+    await post('/auth/login', { email: first.body.email, password }).expect(401);
+
+    const seeded = await get('/tickets', visitor).expect(200);
+    expect(seeded.body.total).toBe(3);
+    const demoTicket = '/tickets/' + seeded.body.items[0].id;
+    await get(demoTicket + '/activity', visitor).expect(200);
+    await get(demoTicket, otherVisitor).expect(404);
+    await get(demoTicket, agent).expect(404);
+    await get(demoTicket, admin).expect(404);
+    await get('/users', visitor).expect(403);
+    await patch('/users/' + first.body.id, { role: Role.ADMIN }, admin).expect(404);
+    const directory = await get('/users?search=' + first.body.email, admin).expect(200);
+    expect(directory.body.total).toBe(0);
+
+    const created = await post('/tickets', payload, visitor).expect(201);
+    const path = '/tickets/' + created.body.id;
+    await post(path + '/comments', { body: 'Demo follow-up.' }, visitor).expect(201);
+    await get(path, otherVisitor).expect(404);
+    const dashboard = await get('/dashboard', admin).expect(200);
+    expect(dashboard.body).toMatchObject({
+      status: staffDashboard.body.status,
+      priority: staffDashboard.body.priority,
+      recent: staffDashboard.body.recent,
+      averageResolutionHours: staffDashboard.body.averageResolutionHours,
+    });
+
+    await prisma.user.update({ where: { id: first.body.id }, data: { demoExpiresAt: new Date(0) } });
+    await get('/auth/me', visitor).expect(401);
+    const next = await post('/auth/demo', {}).expect(201);
+    demoIds.push(next.body.id);
+    expect(await prisma.user.findUnique({ where: { id: first.body.id } })).toBeNull();
+    expect(await prisma.ticket.count({ where: { requesterId: first.body.id } })).toBe(0);
+    await get('/auth/me', otherVisitor).expect(200);
   });
 
   it('creates tickets and applies ownership to search, history, comments and dashboard counts', async () => {

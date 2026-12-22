@@ -51,6 +51,15 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('demo')
+  async startDemo(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    const { account, token } = await this.auth.startDemo(readSession(request));
+    response.cookie(sessionCookie, token, { ...cookieOptions(), maxAge: sessionDuration });
+    return account;
+  }
+
+  @Public()
   @Post('logout')
   @HttpCode(204)
   async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {

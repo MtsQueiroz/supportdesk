@@ -7,7 +7,7 @@ async function provisionAdministrator() {
   if (!email) throw new Error('Provide the email of a registered customer account.');
 
   await prisma.$transaction(async (transaction) => {
-    const account = await transaction.user.findUnique({ where: { email } });
+    const account = await transaction.user.findUnique({ where: { email, demoExpiresAt: null } });
     if (!account?.active) throw new Error('Use a registered account with active access.');
     if (account.role === Role.ADMIN) return;
     if (account.role !== Role.CUSTOMER) throw new Error('Use a customer account.');

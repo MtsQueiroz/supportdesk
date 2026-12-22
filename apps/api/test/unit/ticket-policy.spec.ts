@@ -3,15 +3,15 @@ import type { Account } from '../../src/auth/session';
 import { canComment, canManageTicket, permittedStatuses, ticketScope } from '../../src/tickets/ticket-policy';
 
 function account(id: string, role: Role): Account {
-  return { id, name: id, email: id + '@example.test', role, active: true, createdAt: new Date(0) };
+  return { id, name: id, email: id + '@example.test', role, active: true, createdAt: new Date(0), demoExpiresAt: null };
 }
 
 const ticket = { requesterId: 'requester', assigneeId: 'assigned' };
 
 describe('ticket policy', () => {
-  it('scopes customer reads to their own requests', () => {
+  it('scopes customer reads to their own requests and hides demos from staff', () => {
     expect(ticketScope(account('requester', Role.CUSTOMER))).toEqual({ requesterId: 'requester' });
-    expect(ticketScope(account('assigned', Role.AGENT))).toEqual({});
+    expect(ticketScope(account('assigned', Role.AGENT))).toEqual({ requester: { demoExpiresAt: null } });
   });
 
   it('lets assigned agents and admins manage status', () => {

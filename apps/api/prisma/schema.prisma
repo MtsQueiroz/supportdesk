@@ -42,19 +42,21 @@ enum ActivityKind {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  name         String    @db.VarChar(100)
-  email        String    @unique @db.VarChar(254)
-  passwordHash String
-  role         Role      @default(CUSTOMER)
-  active       Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  sessions     Session[]
-  requested    Ticket[]  @relation("Requester")
-  assigned     Ticket[]  @relation("Assignee")
-  activity     TicketActivity[]
+  id            String           @id @default(uuid()) @db.Uuid
+  name          String           @db.VarChar(100)
+  email         String           @unique @db.VarChar(254)
+  passwordHash  String
+  role          Role             @default(CUSTOMER)
+  active        Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  demoExpiresAt DateTime?
+  sessions      Session[]
+  requested     Ticket[]         @relation("Requester")
+  assigned      Ticket[]         @relation("Assignee")
+  activity      TicketActivity[]
 
   @@index([role, active])
+  @@index([demoExpiresAt])
 }
 
 model Session {

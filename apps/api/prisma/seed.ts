@@ -1,7 +1,7 @@
 import { ActivityKind, PrismaClient, Role, TicketStatus } from '@prisma/client';
 import type { Prisma } from '@prisma/client';
 import { hashPassword, verifyPassword } from '../src/auth/password';
-import { demoTicketDate, demoTickets, hourInMs } from './demo-tickets';
+import { demoTicketDate, demoTickets, hourInMs } from '../src/tickets/demo-tickets';
 
 const prisma = new PrismaClient();
 const demoPassword = 'SupportDeskDemo!';

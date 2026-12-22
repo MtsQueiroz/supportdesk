@@ -674,6 +674,12 @@ textarea {
 .auth-card .button {
   width: 100%;
 }
+.auth-demo {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  text-align: center;
+}
 .auth-switch {
   color: var(--muted);
   text-align: center;

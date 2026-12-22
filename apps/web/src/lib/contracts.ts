@@ -8,7 +8,7 @@ export type Category = (typeof categories)[number];
 export type Priority = (typeof priorities)[number];
 export type Status = (typeof statuses)[number];
 export type Person = { id: string; name: string; };
-export type Account = Person & { email: string; role: Role; active: boolean; createdAt: string; };
+export type Account = Person & { email: string; role: Role; active: boolean; createdAt: string; demoExpiresAt: string | null; };
 
 export type TicketRow = {
   id: number;

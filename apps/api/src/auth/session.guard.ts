@@ -24,7 +24,9 @@ export class SessionGuard implements CanActivate {
       where: { tokenHash: tokenHash(token) },
       select: { expiresAt: true, user: { select: accountSelect } },
     });
-    if (!session?.user.active || session.expiresAt <= new Date()) {
+    const now = new Date();
+    if (!session?.user.active || session.expiresAt <= now
+      || (session.user.demoExpiresAt && session.user.demoExpiresAt <= now)) {
       throw new UnauthorizedException('Your session has expired. Sign in again.');
     }
 

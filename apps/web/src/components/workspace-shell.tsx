@@ -64,6 +64,7 @@ function Workspace({ children }: { children: ReactNode; }) {
         </header>
         <main id="main" tabIndex={-1} className="main-content">
           {error && <Feedback tone="error" message={error} />}
+          {account.demoExpiresAt && <p className="muted">This demo session is temporary. Use fictional data only.</p>}
           {children}
         </main>
       </div>

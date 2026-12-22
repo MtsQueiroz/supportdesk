@@ -4,6 +4,10 @@ SupportDesk is a help desk for one organization. Customers submit and track requ
 
 The project uses TypeScript, Next.js, NestJS, PostgreSQL, and Prisma. Jest covers the API and Playwright covers browser workflows.
 
+## Try the demo
+
+Choose **Try the demo** on the sign-in screen to open a temporary customer session with sample tickets. You can open tickets and post comments in your own session. Demo records stay outside the regular support queue. The session expires after eight hours, and new demo visits clean up expired demo data. Use fictional data only.
+
 ## Quick start
 
 Start the app with Docker Compose from the project root.
@@ -87,6 +91,7 @@ For an HTTPS deployment, set `APP_ORIGIN` to the public HTTPS origin, choose pri
 | --- | --- |
 | `GET /api/health` | Check API and database availability |
 | `POST /api/auth/register`, `POST /api/auth/login` | Create an account or start a session |
+| `POST /api/auth/demo` | Start a temporary customer session with sample tickets |
 | `GET /api/auth/me`, `POST /api/auth/logout` | Read or end the current session |
 | `GET /api/tickets`, `POST /api/tickets` | Filter, search, sort, or create tickets |
 | `GET /api/tickets/:id` | View a ticket and the available actions |

@@ -12,21 +12,25 @@ export function AuthForm({ mode }: { mode: 'login' | 'register'; }) {
   const router = useRouter();
   const registering = mode === 'register';
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'login' | 'register' | 'demo' | null>(null);
   const [visible, setVisible] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function authenticate(action: 'login' | 'register' | 'demo', body?: string) {
     setError('');
-    setBusy(true);
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setPending(action);
     try {
-      await api('/auth/' + mode, { method: 'POST', body: JSON.stringify(fields) });
+      await api('/auth/' + action, { method: 'POST', body });
       router.replace('/dashboard');
     } catch (cause) {
       setError(errorMessage(cause));
-      setBusy(false);
+      setPending(null);
     }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    void authenticate(mode, JSON.stringify(fields));
   }
 
   return (
@@ -54,10 +58,19 @@ export function AuthForm({ mode }: { mode: 'login' | 'register'; }) {
               </div>
               {registering && <small id="password-hint">Use at least 12 characters.</small>}
             </div>
-            <button className="button primary" type="submit" disabled={busy}>
-              {busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}<ArrowRight size={17} aria-hidden />
+            <button className="button primary" type="submit" disabled={pending !== null}>
+              {pending === mode ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}<ArrowRight size={17} aria-hidden />
             </button>
           </form>
+          {!registering && (
+            <div className="auth-demo">
+              <button className="button secondary" type="button" disabled={pending !== null}
+                aria-describedby="demo-hint" onClick={() => void authenticate('demo')}>
+                {pending === 'demo' ? 'Opening demo…' : 'Try the demo'}
+              </button>
+              <small id="demo-hint" className="muted">Explore sample tickets without an account.</small>
+            </div>
+          )}
         </section>
         <p className="auth-switch">
           {registering ? 'Already have an account?' : 'Need an account?'}{' '}

@@ -24,6 +24,17 @@ async function createTicket(page: Page, title: string) {
   await expect(page.getByText('Ticket created successfully.')).toBeVisible();
 }
 
+test('visitors can open the demo without providing credentials', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByText('This demo session is temporary. Use fictional data only.')).toBeVisible();
+  await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+  await expect(page.getByText('Unable to access billing portal')).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test('sign-up, ticket creation and commenting work on a narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/register');
